@@ -384,9 +384,11 @@ Primary documentation to guide the implementation:
 
 This is primarily a personal engineering and learning project. Constructive feedback, architectural suggestions, reproducible bug reports and discussions about alternative approaches are welcome through GitHub issues once the repository is published.
 
+Everyone participating in the project is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## License
 
-A software license has not yet been selected. Public visibility alone does not grant permission to reuse or redistribute the code. License information will be added when a decision is made.
+You can use, modify, and share this project's code and documentation, including commercially, under the [MIT License](LICENSE).
 
 ---
 
