@@ -14,7 +14,7 @@
 ![LangChain](https://img.shields.io/badge/LangChain-planned-1C3C3C)
 ![LangGraph](https://img.shields.io/badge/LangGraph-planned-1C3C3C)
 
-[Overview](#project-overview) · [Learning Goals](#learning-goals) · [Architecture](#target-architecture) · [Roadmap](#development-roadmap) · [Learning Journal](#learning-journal)
+[Overview](#project-overview) · [Learning Goals](#learning-goals) · [Architecture](#target-architecture) · [Roadmap](#development-roadmap) · [Release Strategy](#release-strategy--development-milestones) · [Learning Journal](#learning-journal)
 
 </div>
 
@@ -275,6 +275,21 @@ Later phases will be broken into detailed lessons as the project progresses. Eac
 | M6 · Full-stack application | API and React UI support authenticated sessions, streaming and graceful failures. | Planned |
 | M7 · Portfolio release | Reproducible deployment, tests, architectural documentation and a demo are available. | Planned |
 | M8 · MCP interoperability | Selected capabilities are accessible through a permission-aware MCP integration. | Planned extension |
+
+## Release Strategy & Development Milestones
+
+CloudSeven AI follows an incremental, milestone-driven development approach. Each completed phase of the AI Engineering Master Plan will have a dedicated Git tag and a corresponding GitHub Release. Development milestones will be versioned incrementally, with `v1.0.0` reserved for the first production-ready release.
+
+Each release will document the following:
+
+- Implemented features and capabilities
+- Key concepts and learning outcomes
+- Architecture and engineering decisions
+- Testing and evaluation results
+- Known limitations
+- Upcoming development milestones
+
+Developers can check out a phase’s tag to explore the project as it stood at that point, from foundational LLM integration and manual tool calling to agent orchestration, retrieval-augmented generation, and production deployment. The release notes will explain how to reproduce the work and what I learned along the way.
 
 ## Engineering quality & evaluation
 
