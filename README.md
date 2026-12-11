@@ -11,14 +11,15 @@
 ![Project status](https://img.shields.io/badge/status-learning%20%26%20development-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-planned-3178C6?logo=typescript&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-local%20inference-black?logo=ollama)
 ![LangChain](https://img.shields.io/badge/LangChain-planned-1C3C3C)
 ![LangGraph](https://img.shields.io/badge/LangGraph-planned-1C3C3C)
 
-[Overview](#project-overview) · [Learning Goals](#learning-goals) · [Architecture](#target-architecture) · [Roadmap](#development-roadmap) · [Release Strategy](#release-strategy--development-milestones) · [Learning Journal](#learning-journal)
+[Overview](#project-overview) · [Learning Goals](#learning-goals) · [Local-first Strategy](#local-first-ai-strategy) · [Architecture](#target-architecture) · [Roadmap](#development-roadmap) · [Release Strategy](#release-strategy--development-milestones) · [Learning Journal](#learning-journal)
 
 </div>
 
-> **Project status:** This repository is the starting point of a new implementation. The roadmap, architecture, technologies and capabilities below describe the intended direction, not a claim that the system is already implemented or production-ready. Progress will be updated as each phase is built, tested and documented.
+> **Project status:** Phase 01 is in progress. The Node.js application foundation runs locally and the initial eight startup tests have passed. The transition to Ollama-only configuration is being finalized in Chapter 1.2; real LLM inference has not yet been implemented. The roadmap, architecture and capabilities below describe the intended direction, not a claim that the system is already implemented or production-ready.
 
 ## Project overview
 
@@ -26,7 +27,7 @@ CloudSeven AI is a hands-on AI engineering project centered around **Sevi**, an 
 
 The goal is to build a full-stack assistant that can converse naturally, retrieve reliable flight and booking information through tools, answer questions grounded in airline policy documents, retain appropriate conversation context, and operate within well-defined security and authorization boundaries.
 
-The project begins with a minimal Node.js chatbot and evolves incrementally into a LangChain and LangGraph application with retrieval-augmented generation (RAG), observability, evaluation, a streaming web interface, and deployment infrastructure. Advanced extensions explore the Model Context Protocol (MCP), natural-language analytics and multimodal interfaces.
+The project begins with a minimal Node.js application, introduces local model inference through Ollama and an interactive terminal chatbot, and evolves incrementally into a LangChain and LangGraph application with retrieval-augmented generation (RAG), observability, evaluation, a streaming web interface, and deployment infrastructure. Advanced extensions explore the Model Context Protocol (MCP), natural-language analytics and multimodal interfaces.
 
 ### Vision
 
@@ -48,18 +49,42 @@ This repository serves three purposes:
 
 Success is not simply having a working chatbot. It is being able to explain the architecture, justify the engineering decisions, debug failures and independently build other intelligent applications.
 
+## Local-first AI strategy
+
+CloudSeven adopts a **local-first, provider-independent development approach**. Ollama is the only LLM provider required for the planned implementation and learning curriculum. Development and experiments will run on a MacBook Air M5 with 24 GB of unified memory, using suitable locally downloaded models.
+
+The reasons for this decision are:
+
+- **Cost-conscious learning:** No hosted inference API keys, paid subscriptions or per-token API charges are required for local inference. Hardware, storage and electricity still have costs.
+- **Practical experimentation:** Run repeated prompt, tool-calling, retrieval and evaluation experiments without relying on a hosted model service.
+- **Control and privacy:** Keep inference and synthetic development data on the local machine. Avoid cloud-backed model variants and unintended external telemetry or data transfers.
+- **Provider-independent engineering:** Understand HTTP model APIs and separate application logic from model-specific integration details so another provider can be introduced later if genuinely useful.
+- **Reproducibility:** Record model names and versions or digests where available, quantization, context settings, runtime versions and evaluation results.
+
+| Capability | Local-first approach |
+| --- | --- |
+| Language model inference | Ollama with compatible local chat and tool-calling models |
+| Initial API integration | Native Node.js `fetch()` and the Ollama REST API |
+| Agent integration | LangChain.js and LangGraph.js with local model adapters |
+| Embeddings and RAG | Local embedding models, local document processing and vector storage |
+| Observability and evaluation | Local structured logs, redacted traces, evaluation datasets and human-reviewed checks; local model-assisted judgments where appropriate |
+| Development and deployment | Local services, containers and reproducible builds; self-hosted deployment as an option |
+| Hosted providers and tracing | OpenAI and hosted LangSmith are optional future enhancements, not curriculum completion requirements |
+
+Models will be chosen experimentally for capability, memory usage, context length, latency and reliability. Smaller or quantized local models may be less reliable at complex reasoning, structured outputs and multi-step tool calling; we will measure these limitations instead of assuming equivalence with hosted models. Model downloads and dependency installation may require internet access. Local inference itself does not require a hosted model API. The advanced voice and multimodal extensions will depend on suitable local models and available hardware resources.
+
 ## Project scope and objectives
 
 The core project focuses on building an intelligent airline assistant using existing language models, not training a foundation model from scratch.
 
 | Objective | Intended approach |
 | --- | --- |
-| Understand the fundamentals | Use raw model APIs and implement a manual agent loop before adopting LangChain. |
+| Understand the fundamentals | Use the local Ollama REST API and implement a manual agent loop before adopting LangChain. |
 | Deliver useful airline capabilities | Build validated tools for flight status, flight search, booking lookup and loyalty balance. |
 | Ground factual responses | Retrieve relevant policy passages and provide verifiable source citations. |
 | Maintain conversational context | Implement session-scoped memory, context limits and persistent checkpoints. |
 | Control agent behavior | Use explicit workflows, validation, authorization, bounded retries and guardrails. |
-| Measure quality | Evaluate tool selection, retrieval, groundedness, latency, cost and security behavior. |
+| Measure quality | Evaluate tool selection, retrieval, groundedness, latency, resource usage and security behavior. |
 | Build a complete application | Expose a streaming Node.js API, develop a React interface and package the application for deployment. |
 | Document the engineering journey | Record concepts, design decisions, implementation details, limitations and verification results. |
 
@@ -71,7 +96,7 @@ The following twelve competencies define the learning outcomes for this project.
 
 | Competency | What I aim to understand and demonstrate | Related phases |
 | --- | --- | --- |
-| **LLM integration** | Model APIs, messages, prompts, tokens, streaming and switching between hosted and local providers. | 01–03 |
+| **LLM integration** | Local model APIs, messages, prompts, tokens, streaming, model selection and provider-independent interfaces. | 01–03 |
 | **AI tool calling** | Tool schemas, structured arguments, validation, execution loops and tool-result messages. | 02–03 |
 | **Agent development** | Build agents that select tools, handle failures and produce grounded responses. | 02–03 |
 | **Agent orchestration** | Design stateful, conditional workflows with LangGraph, routing and human approval. | 05 |
@@ -114,11 +139,12 @@ The stack is introduced progressively. Package versions will be pinned and setup
 | --- | --- | --- |
 | Runtime | Node.js, npm | JavaScript application runtime and dependency management |
 | Language | JavaScript → TypeScript | Learn the core mechanisms first; transition to typed application code |
-| Hosted model | OpenAI API | Hosted inference and tool calling |
-| Local model | Ollama | Local experimentation with compatible open-weight models |
+| Local inference | Ollama | Primary and only required model runtime; chat, reasoning, streaming and tool calling with compatible local models |
+| Initial model integration | Native Node.js `fetch()` | Learn raw HTTP requests and responses before adopting AI frameworks |
+| Local embeddings | Ollama-compatible embedding models | Semantic search and RAG without hosted embedding APIs |
 | AI framework | LangChain.js | Model interfaces, tools, agents and retrieval components |
 | Orchestration | LangGraph.js | Stateful workflows and custom agent orchestration |
-| Observability | LangSmith, structured application logs | Tracing, debugging and evaluation |
+| Observability | Local structured application logs and traces; hosted LangSmith optional | Tracing, debugging and evaluation without a required hosted service |
 | Validation | Zod | Runtime validation of inputs and tool arguments |
 | Backend | Express.js | HTTP API, authentication, sessions and streaming |
 | Database | PostgreSQL | Airline records, session state and application data |
@@ -126,11 +152,11 @@ The stack is introduced progressively. Package versions will be pinned and setup
 | Search | BM25 and hybrid retrieval | Keyword and semantic retrieval |
 | Frontend | React, TypeScript, Tailwind CSS | Accessible conversational web interface |
 | Streaming | Server-Sent Events (SSE) | Progressive server-to-client updates |
-| Testing | Vitest, agent evaluation datasets | Unit, integration and behavior tests |
+| Testing | Node.js test runner initially; Vitest and agent evaluation datasets later | Unit, integration and behavior tests |
 | Interoperability | MCP TypeScript SDK | MCP server and client integrations |
 | Deployment | Docker, Docker Compose, GitHub Actions | Reproducible environments and CI/CD |
 
-The exact model, vector store, retrieval strategy and hosting provider will be selected through experiments and documented trade-offs. Not all models support tool calling or structured output equally well.
+The exact local chat and embedding models, vector store, retrieval strategy and deployment environment will be selected through experiments and documented trade-offs. Not all models support tool calling or structured output equally well. OpenAI or another hosted model provider may be added in the future by choice, but is not required by any phase.
 
 ## Target architecture
 
@@ -142,18 +168,20 @@ flowchart TD
     UI --> API[Node.js API - Auth, Sessions, SSE]
     API --> IN[Input Validation and Policy Checks]
     IN --> A[Sevi Agent - LangChain and LangGraph]
-    A <--> LLM[Hosted or Local LLM]
+    A <--> LLM[Ollama - Local Chat Model]
     A <--> T[Authorized Airline Tools]
     A <--> R[Policy Retrieval Pipeline]
     A <--> M[Session Memory and Checkpoints]
     T <--> DB[(PostgreSQL - Synthetic Airline Data)]
     M <--> DB
     D[Versioned Policy Documents] --> IDX[Chunking and Indexing]
+    IDX <--> EMB[Ollama - Local Embedding Model]
     IDX --> V[(Vector and Keyword Indexes)]
+    R <--> EMB
     R <--> V
     A --> OUT[Output Validation and Citation Checks]
     OUT --> API
-    A -. Redacted Traces .-> O[LangSmith and Observability]
+    A -. Redacted Traces .-> O[Local Logs and Observability]
     E[Evaluation Suite] -. Behavior Tests .-> A
 ```
 
@@ -164,20 +192,20 @@ flowchart TD
 **Curriculum:** CloudSeven AI Engineering Master Plan — V1.0  
 **Structure:** 12 core phases and 3 advanced extensions.
 
-All phases begin unchecked because this is a fresh implementation. A phase is marked complete only after its deliverable is implemented, verified and documented. Security, testing and observability are introduced early and strengthened throughout rather than postponed until their dedicated phases.
+All phases remain unchecked until their full deliverables are complete. Chapter-level progress within Phase 01 is recorded below. A phase is marked complete only after its deliverable is implemented, verified and documented. Security, testing and observability are introduced early and strengthened throughout rather than postponed until their dedicated phases.
 
 ### Stage I — AI engineering fundamentals
 
 - [ ] **Phase 01 — LLM fundamentals & basic chatbot**
-  - LLM application architecture, tokens, context windows, message roles, system prompts, model parameters and raw API requests.
-  - Interactive terminal chatbot, manual conversation history, Ollama integration, provider switching, validated synthetic JSON data, environment configuration and structured logging.
-  - **Deliverable:** A conversational terminal-based Sevi chatbot with hosted and local model support.
+  - LLM application architecture, tokens, context windows, message roles, system prompts, model parameters and raw HTTP requests to the local Ollama API.
+  - Interactive terminal chatbot, manual conversation history, local model experimentation, provider-independent interfaces, validated synthetic JSON data, environment configuration and structured logging.
+  - **Deliverable:** A conversational terminal-based Sevi chatbot running entirely through local Ollama inference, with no hosted model API requirement.
 - [ ] **Phase 02 — Tool calling & manual AI agents**
   - Function definitions, JSON schemas, structured model responses, tool dispatch, tool-result messages and a manual execution loop.
   - Flight status, flight search, booking lookup and loyalty balance tools; multiple calls, argument validation, authorization boundaries, missing records, errors and iteration limits.
   - **Deliverable:** A bounded, framework-independent agent with four airline tools backed by synthetic data.
 - [ ] **Phase 03 — LangChain fundamentals & agents**
-  - LangChain model interfaces, message objects, prompt templates, Zod, structured output, tool registration and `createAgent()`.
+  - LangChain model interfaces and Ollama integration, message objects, prompt templates, Zod, structured output, tool registration and `createAgent()`.
   - Agent middleware, streaming, early tracing and comparison with the manual agent implementation; transition to TypeScript as application complexity grows.
   - **Deliverable:** A LangChain-powered Sevi agent with documented comparisons to its manual predecessor.
 
@@ -191,19 +219,19 @@ All phases begin unchecked because this is a fresh implementation. A phase is ma
   - State graphs, nodes, edges, reducers, conditional routing, intent classification, structured-output and embedding-based routing.
   - Retry and fallback policies, graph state, durable execution, bounded workflows and human-in-the-loop approval.
   - **Deliverable:** A graph-based agent with explicit, testable routing and state transitions.
-- [ ] **Phase 06 — Observability & LangSmith**
-  - LLM and tool traces, graph execution visualization, token usage, latency, routing failures and structured logs.
-  - Trace correlation, sensitive-data redaction and debugging workflows.
+- [ ] **Phase 06 — Observability & tracing**
+  - Local LLM and tool traces, graph execution visualization, token usage, latency, routing failures and structured logs.
+  - Trace correlation, sensitive-data redaction and debugging workflows; hosted LangSmith integration is optional and not required.
   - **Deliverable:** An observable agent with reproducible debugging examples and baseline measurements.
 
 ### Stage III — Knowledge, retrieval & security
 
 - [ ] **Phase 07 — RAG fundamentals**
-  - Document loading, parsing, text splitting, chunking, embeddings, vector representations, cosine similarity, vector databases and retrievers.
+  - Document loading, parsing, text splitting, chunking, local Ollama embeddings, vector representations, cosine similarity, vector databases and retrievers.
   - Policy ingestion, source metadata, grounded generation, citations and behavior when evidence is unavailable.
   - **Deliverable:** An assistant that answers baggage, cancellation and refund questions using versioned synthetic policy documents.
 - [ ] **Phase 08 — Advanced RAG & retrieval optimization**
-  - BM25 keyword search, hybrid retrieval, metadata filtering, query rewriting, reranking and retrieval evaluation.
+  - BM25 keyword search, hybrid retrieval, metadata filtering, local-model query rewriting, locally runnable reranking and retrieval evaluation.
   - Citation validation, missing or conflicting information, and combining retrieval with tool calls.
   - **Deliverable:** An evaluated retrieval pipeline supporting multi-source airline questions.
 - [ ] **Phase 09 — AI security & guardrails**
@@ -214,15 +242,15 @@ All phases begin unchecked because this is a fresh implementation. A phase is ma
 ### Stage IV — Production AI engineering
 
 - [ ] **Phase 10 — AI evaluation, testing & optimization**
-  - Unit and integration tests, curated evaluation datasets, expected tool calls, answer correctness, retrieval metrics, groundedness, human review and LLM-as-a-judge.
+  - Unit and integration tests, curated evaluation datasets, expected tool calls, answer correctness, retrieval metrics, groundedness, human review and local LLM-as-a-judge where appropriate.
   - Regression testing, latency and token measurement, model selection, fallbacks and semantic caching experiments for eligible non-sensitive queries.
-  - **Deliverable:** A repeatable evaluation suite with baseline results and documented quality/cost trade-offs.
+  - **Deliverable:** A repeatable evaluation suite with baseline results and documented quality, latency and local resource trade-offs.
 - [ ] **Phase 11 — Backend API & React frontend**
   - Express REST API, request validation, PostgreSQL, authentication, session management, rate limits and SSE streaming.
   - React and TypeScript interface, conversation history, citation rendering, tool status, error states, accessibility and reconnect/cancellation behavior.
   - **Deliverable:** A full-stack conversational web application with a streaming backend.
 - [ ] **Phase 12 — Deployment & production readiness**
-  - Docker and Docker Compose, CI/CD, configuration and secret management, timeouts, rate limiting, monitoring, load testing and cloud deployment.
+  - Docker and Docker Compose, CI/CD, configuration and secret management, timeouts, rate limiting, monitoring, load testing and local or self-hosted deployment. Cloud deployment is optional; a hosted LLM service is not required.
   - Operational documentation, known limitations, reproducible setup and a professional GitHub repository.
   - **Deliverable:** A deployable portfolio application with documented verification results and operational safeguards.
 
@@ -239,25 +267,25 @@ These extensions build on the completed core project; they are not prerequisites
   - Explore specialized agents, supervisor/delegation patterns and when a simpler workflow is preferable.
   - **Deliverable:** A synthetic airline analytics assistant with constrained database access and an orchestration experiment.
 - [ ] **Phase 15 — Voice & multimodal AI** · Optional
-  - Speech-to-text, text-to-speech, real-time turn-taking, vision models, image understanding and multimodal tool calling.
+  - Locally runnable speech-to-text, text-to-speech, real-time turn-taking, vision models, image understanding and multimodal tool calling, subject to hardware and model capabilities.
   - Choose a voice assistant or an image-based baggage-reporting prototype; evaluate the chosen interaction.
   - **Deliverable:** A focused multimodal Sevi prototype, with privacy and reliability limitations documented.
 
 <details>
 <summary><strong>Phase 01 — Detailed chapter plan</strong></summary>
 
-| Chapter | Topic |
-| --- | --- |
-| 1.1 | Understanding LLMs and AI application architecture |
-| 1.2 | Setting up the CloudSeven Node.js project |
-| 1.3 | Our first LLM API call |
-| 1.4 | Understanding messages and system prompts |
-| 1.5 | Building an interactive terminal chatbot |
-| 1.6 | Implementing conversation memory manually |
-| 1.7 | Running local LLMs using Ollama |
-| 1.8 | Supporting multiple LLM providers |
-| 1.9 | Configuration, logging and error handling |
-| 1.10 | Phase 1 assessment and revision |
+| Chapter | Topic | Status |
+| --- | --- | --- |
+| 1.1 | Understanding LLMs and AI application architecture | Completed |
+| 1.2 | Setting up the CloudSeven Node.js project | In progress — final local-only configuration, assessment and documentation |
+| 1.3 | Our first local LLM API call using Ollama | Planned |
+| 1.4 | Understanding messages and system prompts | Planned |
+| 1.5 | Building an interactive terminal chatbot | Planned |
+| 1.6 | Implementing conversation memory manually | Planned |
+| 1.7 | Advanced local LLM configuration and model experimentation | Planned |
+| 1.8 | Provider abstraction and local model switching; hosted integration deferred | Planned |
+| 1.9 | Configuration, logging and error handling | Planned |
+| 1.10 | Phase 1 assessment and revision | Planned |
 
 Later phases will be broken into detailed lessons as the project progresses. Each phase has a defined scope and deliverable above.
 
@@ -267,7 +295,7 @@ Later phases will be broken into detailed lessons as the project progresses. Eac
 
 | Milestone | Completion criteria | Status |
 | --- | --- | --- |
-| M1 · Conversational foundation | Terminal chat works with a model provider; message handling and failures are understood. | Planned |
+| M1 · Conversational foundation | Terminal chat works with a local Ollama model; message handling and failures are understood. | Planned |
 | M2 · Functional AI agent | Four tools work through a bounded manual loop and a LangChain agent; arguments and errors are tested. | Planned |
 | M3 · Stateful, observable workflows | Sessions persist appropriately; routing and tool executions can be traced. | Planned |
 | M4 · Grounded knowledge assistant | Policy questions return evidence-based answers with source citations; retrieval is evaluated. | Planned |
@@ -306,7 +334,7 @@ LLM applications are nondeterministic. A successful demo alone is not sufficient
 | “Check flight XYZ999.” | Handle missing records without inventing a flight. |
 | The model or tool times out. | Return an appropriate error or bounded fallback. |
 
-Evaluation results will include the model and configuration, dataset version and relevant measures such as tool-call accuracy, retrieval relevance, citation support, latency and token usage. Model-assisted judgments will be calibrated against human-reviewed examples. No accuracy, latency or cost benchmark is claimed until measured.
+Evaluation results will include the model and configuration, dataset version and relevant measures such as tool-call accuracy, retrieval relevance, citation support, latency, token usage, generation throughput and local resource requirements where measurable. Model-assisted judgments will be calibrated against human-reviewed examples. No accuracy, latency or cost benchmark is claimed until measured.
 
 ## Learning methodology
 
@@ -325,7 +353,7 @@ The project is a vehicle for learning, not a race to finish an application. Each
 11. Complete practical exercises and interview-preparation questions.
 12. Revise the concept and record the learning checkpoint.
 
-The progression is deliberate: **raw LLM API → manual tool calling → manual agent loop → LangChain agent → LangGraph workflows**. The aim is to understand the abstractions before depending on them.
+The progression is deliberate: **raw local Ollama API → manual tool calling → manual agent loop → LangChain agent → LangGraph workflows**. The aim is to understand the abstractions before depending on them.
 
 ## Planned repository structure
 
@@ -373,13 +401,63 @@ Each phase's notes will document:
 | Challenges | Failures, debugging steps, limitations and lessons learned. |
 | Checkpoint | Practical exercises, revision and next steps. |
 
-**Current checkpoint:** Planning / Phase 01, Chapter 1.1 — Understanding LLMs and AI Application Architecture.
+**Current checkpoint:** Phase 01, Chapter 1.2 — Setting Up the CloudSeven Node.js Project (final checkpoint, local-only configuration and documentation).
+
+| Chapter | Verified progress |
+| --- | --- |
+| 1.1 | Completed — LLM fundamentals, simulated flight-context experiment, practical exercises and assessment. |
+| 1.2 | Application foundation implemented; clean installation, startup and eight automated tests passed on Node.js v26.13.1. Final Ollama-only configuration changes, revised test results, final assessment and commit are pending. |
+| 1.3 | Next — first real local LLM request using Ollama. |
+
+Phase 01 remains in progress; `v0.1.0` will be tagged only after all ten chapters and the phase deliverable are complete.
 
 ## Getting started
 
-The executable application has not yet been published as part of this new implementation. Installation commands, environment variables, sample data, run instructions and test commands will be added with the first working phase. Subsequent releases will document their own requirements and any changes needed to reproduce them.
+### Prerequisites
 
-Development will use a supported Node.js release and npm. A hosted model API key is required for hosted inference; Ollama and a suitable local model will be needed for local inference. Real credentials must never be committed. The project will use synthetic data throughout.
+- Git, Node.js 24 or newer (declared compatibility target) and npm. The initial foundation was verified on Node.js v26.13.1.
+- Ollama and a suitable downloaded local model for Chapter 1.3 onward. Neither is required to run the Chapter 1.2 startup tests.
+- Sufficient local RAM and disk space for the chosen model. No hosted inference API key is required.
+
+### Run the current Node.js foundation
+
+```bash
+git clone https://github.com/riyons/cloudseven-ai.git
+cd cloudseven-ai
+npm ci
+cp .env.example .env
+npm start
+npm test
+```
+
+These instructions apply once the Chapter 1.2 foundation has been committed and pushed. If a local `.env` already exists, preserve its settings instead of overwriting it. Use `npm run dev` for watch mode and press Ctrl+C to stop it.
+
+The application currently displays its startup banner and validated environment/provider settings. It does not yet perform real inference or provide an interactive chatbot.
+
+### Local inference configuration (Chapter 1.2 transition / Chapter 1.3)
+
+The following template is the intended Ollama-only configuration; the corresponding source and test changes are being finalized in Chapter 1.2.
+
+```dotenv
+APP_ENV=development
+LLM_PROVIDER=ollama
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=
+```
+
+`OLLAMA_MODEL` will be set after inspecting available local models. The Ollama URL and model settings will be consumed and validated by the inference integration in Chapter 1.3. The `LLM_PROVIDER` setting preserves a clear boundary for possible future integrations; hosted providers are not currently supported by the revised configuration.
+
+To inspect an existing Ollama installation:
+
+```bash
+ollama --version
+ollama list
+ollama ps
+```
+
+The exact model selection, download instructions, HTTP requests and troubleshooting steps will be documented in Chapter 1.3. Use genuinely local models, not cloud-backed model variants.
+
+Never commit `.env`, API credentials or sensitive configuration. Commit only `.env.example` with safe values. The project uses synthetic data throughout.
 
 ## References
 
@@ -387,15 +465,16 @@ Primary documentation to guide the implementation:
 
 - [Node.js](https://nodejs.org/)
 - [TypeScript](https://www.typescriptlang.org/docs/)
-- [OpenAI API documentation](https://platform.openai.com/docs/)
 - [Ollama](https://docs.ollama.com/)
+- [Ollama API documentation](https://docs.ollama.com/api)
 - [LangChain JavaScript](https://docs.langchain.com/oss/javascript/langchain/overview)
 - [LangGraph JavaScript](https://docs.langchain.com/oss/javascript/langgraph/overview)
-- [LangSmith](https://docs.langchain.com/langsmith/home)
+- [LangSmith](https://docs.langchain.com/langsmith/home) (optional hosted observability reference)
 - [PostgreSQL](https://www.postgresql.org/docs/)
 - [pgvector](https://github.com/pgvector/pgvector)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [OWASP GenAI Security Project](https://genai.owasp.org/)
+- [OpenAI API documentation](https://platform.openai.com/docs/) (optional future provider reference)
 
 ## Feedback and contributions
 
