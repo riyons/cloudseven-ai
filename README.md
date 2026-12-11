@@ -1,5 +1,7 @@
 <div align="center">
 
+![CloudSeven AI cover featuring a passenger jet on a rain-soaked airport apron at sunset.](assets/cloudseven-cover.jpg)
+
 # CloudSeven AI
 
 ### Sevi — Intelligent Airline Assistant
