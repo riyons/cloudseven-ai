@@ -384,9 +384,9 @@ Primary documentation to guide the implementation:
 
 ## Feedback and contributions
 
-This is primarily a personal engineering and learning project. Constructive feedback, architectural suggestions, reproducible bug reports and discussions about alternative approaches are welcome through GitHub issues once the repository is published.
+This is primarily a personal engineering and learning project. Constructive feedback, architectural suggestions, reproducible bug reports and discussions about alternative approaches are welcome through [GitHub issues](https://github.com/riyons/cloudseven-ai/issues).
 
-Everyone participating in the project is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+See the [contribution guide](CONTRIBUTING.md) for instructions on submitting changes. Everyone participating in the project is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
